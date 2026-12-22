@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+export const runtime = "edge";
+
 const AUTH_COOKIE = "nc_auth";
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 
