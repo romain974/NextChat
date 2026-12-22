@@ -1,27 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { AUTH_COOKIE, buildSessionToken } from "@/app/utils/session";
+
 export const runtime = "edge";
 
-const AUTH_COOKIE = "nc_auth";
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
-
-async function hmacHex(value: string, secret: string) {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(value),
-  );
-  return Array.from(new Uint8Array(signature))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
 
 function safeEqual(a: string, b: string) {
   if (a.length !== b.length || a.length === 0) return false;
@@ -43,7 +26,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Mot de passe incorrect" }, { status: 401 });
   }
 
-  const token = await hmacHex("granted", secret);
+  const token = await buildSessionToken(secret);
   const res = NextResponse.json({ ok: true });
   res.cookies.set(AUTH_COOKIE, token, {
     httpOnly: true,

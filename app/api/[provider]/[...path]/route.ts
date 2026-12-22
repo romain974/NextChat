@@ -1,5 +1,6 @@
 import { ApiPath } from "@/app/constant";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { hasValidSession } from "@/app/utils/session";
 import { handle as openaiHandler } from "../../openai";
 import { handle as azureHandler } from "../../azure";
 import { handle as googleHandler } from "../../google";
@@ -21,6 +22,10 @@ async function handle(
   req: NextRequest,
   { params }: { params: { provider: string; path: string[] } },
 ) {
+  if (!(await hasValidSession(req))) {
+    return NextResponse.json({ error: true, msg: "unauthorized" }, { status: 401 });
+  }
+
   const apiPath = `/api/${params.provider}`;
   console.log(`[${params.provider} Route] params `, params);
   switch (apiPath) {

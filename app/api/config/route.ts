@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { hasValidSession } from "@/app/utils/session";
 
 import { getServerSideConfig } from "../../config/server";
 
@@ -21,7 +22,11 @@ declare global {
   type DangerConfig = typeof DANGER_CONFIG;
 }
 
-async function handle() {
+async function handle(req: NextRequest) {
+  if (!(await hasValidSession(req))) {
+    return NextResponse.json({ error: true, msg: "unauthorized" }, { status: 401 });
+  }
+
   return NextResponse.json(DANGER_CONFIG);
 }
 
